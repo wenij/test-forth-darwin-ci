@@ -141,16 +141,31 @@ def run(args, trial_factory=Trial, *, include_x64=True):
             data = bytes.fromhex(report["runtime"]["natural-safe"]["words"][name]["code"])
             report["matched_store_model"][name] = loop_shape(data)==model["loops"][name]
         report["replay_sha256"] = hashfile(args.replay)
-        keys = list(trials)+["replay"]
+        replays = {"replay": args.replay}
+        study = getattr(args, "store_study", None)
+        if study is not None:
+            model = json.loads(REFERENCE.with_name("store_sensitivity.json").read_text())
+            assert hashfile(REFERENCE.with_name("store_sensitivity.c")) == model["source"]
+            candidate = report["runtime"]["natural-safe"]
+            assert candidate["image"] == model["image"]
+            for name, shape in model["loops"].items():
+                assert loop_shape(bytes.fromhex(candidate["words"][name]["code"])) == shape
+            binaries = {}
+            for level in model["levels"]:
+                exe = study / ("stores-" + level)
+                replays["stores-" + level] = exe
+                binaries[level] = hashfile(exe)
+            report["store_study"] = dict(model=model, binaries=binaries)
+        keys = list(trials)+list(replays)
         for n in range(-1,7):
             order = keys[n%len(keys):]+keys[:n%len(keys)]
             if n%2: order.reverse()
             for key in order:
                 for word in WORK:
-                    if key == "replay":
+                    if key in replays:
                         if word == "nbody":
                             continue
-                        elapsed = int(subprocess.check_output([args.replay,word],text=True))/1_000_000
+                        elapsed = int(subprocess.check_output([replays[key],word],text=True))/1_000_000
                     else:
                         elapsed = sample(trials[key],word,reference)
                     assert elapsed>0
@@ -158,7 +173,7 @@ def run(args, trial_factory=Trial, *, include_x64=True):
         for t in trials.values():
             t.session.bye(10)
             assert t.session.status==0
-        assert len(report["samples"]) == (17 if include_x64 else 14)*8
+        assert len(report["samples"]) == (len(trials)*len(WORK) + len(replays)*2)*8
         report["status"]="PASS"
         print("PASS", len(report["samples"]), "workload measurements", flush=True)
     finally:
@@ -171,4 +186,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("runtime","out","replay"):
         p.add_argument("--"+name,type=lambda v:Path(v).resolve(),required=True)
+    p.add_argument("--store-study", type=Path)
     run(p.parse_args())

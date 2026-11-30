@@ -1,0 +1,25 @@
+{
+  "image": "6a08eb84db490c4301b517bafb9e200c1706555b6d7133fd948e82bc577937a7",
+  "loops": {
+    "bubble": "e0167fe6cc49a9bdd2d56b842bc5d073ffa4959576fe5a125df9327ce3013e06",
+    "do-sieve": "0189780a0ac835451226703c9fb8649c6e32b9c6d0d8f090042334dcb4814f52"
+  },
+  "source": "318c965945443295943e271a4c4a7f816ec90a250f551e5d26b5853f68fccc3d",
+  "dynamic_stores": {
+    "bubble": [
+      374925000,
+      162467500,
+      99980000
+    ],
+    "do-sieve": [
+      832723482,
+      553309375,
+      273895268
+    ]
+  },
+  "levels": [
+    "full",
+    "selected",
+    "no-data"
+  ]
+}

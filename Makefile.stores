@@ -1,0 +1,13 @@
+CC = clang
+CFLAGS = -std=gnu11 -O2 -Wall -Wextra -Werror
+SOURCE ?= store_sensitivity.c
+
+all: stores-full stores-selected stores-no-data
+
+stores-full: LEVEL = 0
+stores-selected: LEVEL = 1
+stores-no-data: LEVEL = 2
+stores-full stores-selected stores-no-data: $(SOURCE)
+	$(CC) $(CFLAGS) -DSTORE_LEVEL=$(LEVEL) -o $@ $<
+
+.PHONY: all
