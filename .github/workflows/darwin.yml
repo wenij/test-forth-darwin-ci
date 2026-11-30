@@ -15,7 +15,7 @@ permissions:
 jobs:
   compare:
     runs-on: macos-26
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +42,20 @@ jobs:
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
 
+      - name: Compare EXP-025 and EXP-026 matmul placement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous/runtime"
+          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/previous"
+          cd "$RUNNER_TEMP/previous"
+          echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check
+          tar -xzf darwin-runtime.tar.gz -C runtime
+          (cd runtime && shasum -a 256 --check SHA256SUMS)
+          cd "$GITHUB_WORKSPACE"
+          python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
+
       - name: Compile and compare the iForth workloads
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -58,5 +72,7 @@ jobs:
           path: |
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/*.raw
+            ${{ runner.temp }}/matmul/summary.json
+            ${{ runner.temp }}/matmul/*/*.raw
           if-no-files-found: ignore
           retention-days: 7

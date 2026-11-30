@@ -109,7 +109,7 @@ def prepare(t, label):
     candidate=label=='numeric'
     if label!='x64':
         t.info['startup_optimize'],=t.numbers('OPTIMIZE @ .')
-        t.call('-1 OPTIMIZE !')
+        assert t.info['startup_optimize'] == 1
     if candidate:
         t.call('INCLUDE a64/lib/numeric.frt')
     bench = BENCH.read_text()
