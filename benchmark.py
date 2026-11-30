@@ -101,7 +101,7 @@ def include(t,src,name,enabled):
     return hashfile(path)
 
 
-def prepare(t, label):
+def prepare(t, label, load=include):
     start=time.monotonic()
     t.session.startup()
     t.info['startup_seconds']=time.monotonic()-start
@@ -113,7 +113,7 @@ def prepare(t, label):
     if candidate:
         t.call('INCLUDE a64/lib/numeric.frt')
     bench = BENCH.read_text()
-    t.info['program'] = include(t, bench, 'program.fs', candidate)
+    t.info['program'] = load(t, bench, 'program.fs', candidate)
     t.call(': fk-time TIMER-RESET EXECUTE MS? . ;')
     t.call(': fk-sorted -1 nel 0 DO arr I CELLS + @ I 1+ = AND LOOP ;')
     t.call(': fk-bytes 10 0 DO DUP I + C@ . LOOP DROP ;')
@@ -122,13 +122,13 @@ def prepare(t, label):
     t.call(': flags-hash 2166136261 8190 0 DO OVER I + C@ XOR 16777619 * $FFFFFFFF AND LOOP NIP U. ;')
     t.call(': original-flags flags flags-hash ;')
     t.call(': original-address flags ;')
-    t.info['heap']=include(t,HEAP.read_text(),'heap.fs',candidate)
+    t.info['heap']=load(t,HEAP.read_text(),'heap.fs',candidate)
     t.call('fa 10 ERASE fpan 10 ERASE fcounts 10 ERASE')
     t.call(': heap-state fa fk-bytes fpan fk-bytes fcounts fk-bytes DEPTH . FDEPTH . ;')
     sieve=bench.split('\n: fib (')[0]
     assert sieve.count('CREATE flags sz ALLOT')==1
     sieve=sieve.replace('CREATE flags sz ALLOT','sz ALLOCATE THROW CONSTANT flags').replace(': sieve-bench ',': sieve-heap-bench ')
-    t.info['sieve_heap']=include(t,sieve,'flags.fs',candidate)
+    t.info['sieve_heap']=load(t,sieve,'flags.fs',candidate)
     t.call(': heap-flags flags flags-hash ;')
     if candidate:
         t.call('NUMERIC-ON')

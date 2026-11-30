@@ -8,6 +8,11 @@ on:
         default: runtime-v1
         required: true
         type: string
+      caller_probe:
+        description: Capture caller machine code and run placement and store tests only
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -42,7 +47,14 @@ jobs:
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
 
+      - name: Inspect actual callers and compare store costs
+        if: inputs.caller_probe
+        run: |
+          make -C "$RUNNER_TEMP" -f /dev/null VPATH="$GITHUB_WORKSPACE" CC=clang CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Werror" store_replay
+          python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay"
+
       - name: Compare EXP-025 and EXP-026 matmul placement
+        if: ${{ !inputs.caller_probe }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -57,6 +69,7 @@ jobs:
           python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
 
       - name: Compile and compare the iForth workloads
+        if: ${{ !inputs.caller_probe }}
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
@@ -70,6 +83,8 @@ jobs:
         with:
           name: darwin-comparison
           path: |
+            ${{ runner.temp }}/callers/summary.json
+            ${{ runner.temp }}/callers/*/*.raw
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/*.raw
             ${{ runner.temp }}/matmul/summary.json
