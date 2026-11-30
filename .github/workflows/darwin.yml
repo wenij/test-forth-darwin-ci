@@ -1,0 +1,62 @@
+name: Darwin arm64 and Rosetta
+
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_tag:
+        description: Tag of the Darwin runtime release to test
+        default: runtime-v1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Confirm arm64 and Rosetta
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(/usr/bin/arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated)" = 1
+          sw_vers
+          sysctl -n hw.model
+          df -h "$RUNNER_TEMP"
+
+      - name: Download and verify the runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNTIME_TAG: ${{ inputs.runtime_tag }}
+        run: |
+          mkdir "$RUNNER_TEMP/runtime"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz \
+            --dir "$RUNNER_TEMP" -- "$RUNTIME_TAG"
+          tar -xzf "$RUNNER_TEMP/darwin-runtime.tar.gz" -C "$RUNNER_TEMP/runtime"
+          cd "$RUNNER_TEMP/runtime"
+          shasum -a 256 --check SHA256SUMS
+          file bin/iforth-a64 bin/iforth-x64
+
+      - name: Compile and compare the iForth workloads
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          unset PYTHONOPTIMIZE
+          python3 benchmark.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/results"
+          python3 report.py "$RUNNER_TEMP/results/summary.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: darwin-comparison
+          path: |
+            ${{ runner.temp }}/results/summary.json
+            ${{ runner.temp }}/results/*.raw
+          if-no-files-found: ignore
+          retention-days: 7
