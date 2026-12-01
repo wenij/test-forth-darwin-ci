@@ -28,6 +28,7 @@ jobs:
           case "$RUNTIME_TAG" in
             runtime-v21) runtime_sha=cf8235078e8f5f449e254d31339053f097c6d6b83acb10fc91cd9e545cff1bfd ;;
             runtime-v22) runtime_sha=40fb5e00dcc5c502a2a1c554cec8349a1f331e348cfccffea2a5dec77f7060ca ;;
+            runtime-v23) runtime_sha=e8a8bc05650f836f5cca49a3ae1fe4e60efacfade7b42cecb2d9111626e3f3fd ;;
             *) exit 2 ;;
           esac
           mkdir "$RUNNER_TEMP/runtime"
