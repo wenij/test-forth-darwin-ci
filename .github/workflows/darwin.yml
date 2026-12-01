@@ -8,6 +8,11 @@ on:
         default: runtime-v1
         required: true
         type: string
+      physical_study:
+        description: Compare v13, Rosetta and physical store costs on one runner
+        required: false
+        default: false
+        type: boolean
       cold_contracts:
         description: Check ordinary bindings, saved cold startup and compile fallback with v13
         required: false
@@ -74,6 +79,19 @@ jobs:
           cd "$RUNNER_TEMP/runtime"
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
+
+      - name: Compare v13, Rosetta and the native loop models
+        if: inputs.physical_study
+        env:
+          RUNTIME_TAG: ${{ inputs.runtime_tag }}
+          MIXED: ${{ inputs.cold_contracts || inputs.baseline_026 || inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          unset PYTHONOPTIMIZE
+          test "$RUNTIME_TAG" = runtime-v13
+          test "$MIXED" = false
+          (cd "$RUNNER_TEMP" && echo 'd326c91e21413f00d9ca0eaa288bbfcec080435abbfe3f9249f8d4b91223b018  darwin-runtime.tar.gz' | shasum -a 256 --check)
+          python3 physical_compare.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/physical-study"
 
       - name: Verify v13 cold startup and ordinary fallback
         if: inputs.cold_contracts
@@ -143,7 +161,7 @@ jobs:
           python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
 
       - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 && !inputs.cold_contracts }}
+        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 && !inputs.cold_contracts }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -158,7 +176,7 @@ jobs:
           python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
 
       - name: Compile and compare the iForth workloads
-        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.cold_contracts }}
+        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.cold_contracts }}
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
@@ -174,6 +192,10 @@ jobs:
         with:
           name: darwin-comparison
           path: |
+            ${{ runner.temp }}/physical-study/summary.json
+            ${{ runner.temp }}/physical-study/*/*.raw
+            ${{ runner.temp }}/physical-study/model-commands.jsonl
+            ${{ runner.temp }}/physical-study/model/verified.json
             ${{ runner.temp }}/include-study/**/*.raw
             ${{ runner.temp }}/include-study/summary.json
             ${{ runner.temp }}/callers/summary.json

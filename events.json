@@ -1,0 +1,748 @@
+{
+  "bubble": {
+    "756": {
+      "regs": [
+        "x17",
+        "x22"
+      ],
+      "base": "x28",
+      "offset": -32,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "760": {
+      "regs": [
+        "x24",
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": -16,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "764": {
+      "regs": [
+        "x4"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "768": {
+      "regs": [
+        "x3"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "772": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": -8,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "784": {
+      "regs": [
+        "x0"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 4
+    },
+    "792": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 4
+    },
+    "804": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 4
+    },
+    "808": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "812": {
+      "regs": [
+        "x11"
+      ],
+      "base": "x1",
+      "offset": 0,
+      "load": true,
+      "kind": "required",
+      "delta": 4
+    },
+    "816": {
+      "regs": [
+        "x11"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "820": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "824": {
+      "regs": [
+        "x12"
+      ],
+      "base": "x2",
+      "offset": 0,
+      "load": true,
+      "kind": "required",
+      "delta": 4
+    },
+    "828": {
+      "regs": [
+        "x12"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "840": {
+      "regs": [
+        "x13"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "852": {
+      "regs": [
+        "x17",
+        "x22"
+      ],
+      "base": "x28",
+      "offset": -32,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "856": {
+      "regs": [
+        "x24",
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": 16,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "864": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "four",
+      "delta": 4
+    },
+    "868": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "four",
+      "delta": 4
+    },
+    "872": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x2",
+      "offset": 0,
+      "load": true,
+      "kind": "required",
+      "delta": 4
+    },
+    "876": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "880": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "four",
+      "delta": 4
+    },
+    "884": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "four",
+      "delta": 4
+    },
+    "888": {
+      "regs": [
+        "x15"
+      ],
+      "base": "x1",
+      "offset": 0,
+      "load": true,
+      "kind": "required",
+      "delta": 4
+    },
+    "892": {
+      "regs": [
+        "x15"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "896": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -32,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "900": {
+      "regs": [
+        "x15"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "904": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "908": {
+      "regs": [
+        "x15"
+      ],
+      "base": "x2",
+      "offset": 0,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "912": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "916": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "moves",
+      "delta": 4
+    },
+    "920": {
+      "regs": [
+        "x14"
+      ],
+      "base": "x1",
+      "offset": 0,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "940": {
+      "regs": [
+        "x7",
+        "x8"
+      ],
+      "base": "x26",
+      "offset": 0,
+      "load": false,
+      "kind": "required",
+      "delta": 4
+    },
+    "952": {
+      "regs": [
+        "x9"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "956": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "972": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    },
+    "980": {
+      "regs": [
+        "x9"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 4
+    }
+  },
+  "sieve": {
+    "936": {
+      "regs": [
+        "x17",
+        "x22"
+      ],
+      "base": "x28",
+      "offset": -32,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "940": {
+      "regs": [
+        "x24",
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": -16,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "944": {
+      "regs": [
+        "x3"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "948": {
+      "regs": [
+        "x7"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "956": {
+      "regs": [
+        "x0"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 0
+    },
+    "960": {
+      "regs": [
+        "w1"
+      ],
+      "base": "x0",
+      "offset": 0,
+      "load": true,
+      "kind": "required",
+      "delta": 0
+    },
+    "964": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "972": {
+      "regs": [
+        "x7"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "976": {
+      "regs": [
+        "x7"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "984": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 0
+    },
+    "992": {
+      "regs": [
+        "x16"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1000": {
+      "regs": [
+        "x11"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1012": {
+      "regs": [
+        "x4"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "1020": {
+      "regs": [
+        "x17",
+        "x22"
+      ],
+      "base": "x28",
+      "offset": -32,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1024": {
+      "regs": [
+        "x24",
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": -16,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1032": {
+      "regs": [
+        "x16"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1048": {
+      "regs": [
+        "x0"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1056": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1060": {
+      "regs": [
+        "x4"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "1068": {
+      "regs": [
+        "x17",
+        "x22"
+      ],
+      "base": "x28",
+      "offset": -32,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1072": {
+      "regs": [
+        "x24",
+        "xzr"
+      ],
+      "base": "x28",
+      "offset": -16,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1076": {
+      "regs": [
+        "x3"
+      ],
+      "base": "x27",
+      "offset": -24,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1084": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 0
+    },
+    "1100": {
+      "regs": [
+        "wzr"
+      ],
+      "base": "x1",
+      "offset": 0,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1104": {
+      "regs": [
+        "x7"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "1108": {
+      "regs": [
+        "x7"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "moves",
+      "delta": 0
+    },
+    "1116": {
+      "regs": [
+        "x2"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 0
+    },
+    "1124": {
+      "regs": [
+        "x16"
+      ],
+      "base": "x27",
+      "offset": -16,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1132": {
+      "regs": [
+        "x11"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "arithmetic",
+      "delta": 0
+    },
+    "1140": {
+      "regs": [
+        "x12"
+      ],
+      "base": "x27",
+      "offset": 0,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1160": {
+      "regs": [
+        "x1"
+      ],
+      "base": "x27",
+      "offset": 8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1176": {
+      "regs": [
+        "x7",
+        "x8"
+      ],
+      "base": "x26",
+      "offset": 0,
+      "load": false,
+      "kind": "required",
+      "delta": 0
+    },
+    "1188": {
+      "regs": [
+        "x9"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1192": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1208": {
+      "regs": [
+        "xzr"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    },
+    "1216": {
+      "regs": [
+        "x9"
+      ],
+      "base": "x27",
+      "offset": -8,
+      "load": false,
+      "kind": "keep",
+      "delta": 0
+    }
+  }
+}
