@@ -208,7 +208,7 @@ def main():
                     assert trial.numbers(f"{base} {offset} + {len(chunk)} flag-slice") == list(chunk)
             if args.capture_callers and label in ("stock", "safe", "x64"):
                 from caller_probe import capture
-                trial.info["callers"] = capture(trial, label == "x64", ("bubble", "cswap", "do-sieve", "flips", "matmul", "nbody"))
+                trial.info["callers"] = capture(trial, label == "x64", ("bubble", "cswap", "do-sieve", "flips", "matmul", "advance"))
             trial.session.bye(10)
             assert trial.session.status == 0
         report["status"] = "PASS"
