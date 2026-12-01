@@ -8,6 +8,11 @@ on:
         default: runtime-v1
         required: true
         type: string
+      baseline_026:
+        description: Compare the EXP-026 safe baseline with v13 safe, v13 numeric and Rosetta
+        required: false
+        default: false
+        type: boolean
       caller_probe:
         description: Capture caller machine code and run placement and store tests only
         required: false
@@ -65,6 +70,23 @@ jobs:
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
 
+      - name: Prepare published EXP-026 baseline for the four-way benchmark
+        if: inputs.baseline_026
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNTIME_TAG: ${{ inputs.runtime_tag }}
+          MIXED: ${{ inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          unset PYTHONOPTIMIZE
+          test "$RUNTIME_TAG" = runtime-v13
+          test "$MIXED" = false
+          mkdir -p "$RUNNER_TEMP/historical/runtime"
+          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/historical"
+          (cd "$RUNNER_TEMP/historical" && echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check)
+          tar -xzf "$RUNNER_TEMP/historical/darwin-runtime.tar.gz" -C "$RUNNER_TEMP/historical/runtime"
+          python3 from_026.py --historical "$RUNNER_TEMP/historical/runtime" --selected "$RUNNER_TEMP/runtime" --view "$RUNNER_TEMP/from-026" --receipt "$RUNNER_TEMP/from-026.json"
+
       - name: Isolate historical matmul caller and header placement
         if: inputs.matmul_headers
         env:
@@ -103,7 +125,7 @@ jobs:
           python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
 
       - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers }}
+        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -123,7 +145,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           unset PYTHONOPTIMIZE
-          python3 benchmark.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/results"
+          directory="$RUNNER_TEMP/runtime"
+          if [[ "${{ inputs.baseline_026 }}" == true ]]; then directory="$RUNNER_TEMP/from-026"; fi
+          python3 benchmark.py --runtime "$directory" --out "$RUNNER_TEMP/results"
           python3 report.py "$RUNNER_TEMP/results/summary.json" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload measurements
@@ -136,6 +160,7 @@ jobs:
             ${{ runner.temp }}/include-study/summary.json
             ${{ runner.temp }}/callers/summary.json
             ${{ runner.temp }}/callers/*/*.raw
+            ${{ runner.temp }}/from-026.json
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/*.raw
             ${{ runner.temp }}/headers/summary.json
