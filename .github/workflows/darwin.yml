@@ -21,6 +21,7 @@ on:
         options:
           - traffic
           - observable
+          - cfg
       cold_contracts:
         description: Check ordinary bindings, saved cold startup and compile fallback with v13
         required: false

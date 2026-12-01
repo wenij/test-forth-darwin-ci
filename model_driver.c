@@ -37,9 +37,9 @@ static void reference_flags(void) {
 
 static int mode(const char *level) {
     if (!strcmp(level,"full")) return 0;
-    if (!strcmp(level,"four") || !strcmp(level,"data")) return 1;
-    if (!strcmp(level,"moves") || !strcmp(level,"scoped")) return 3;
-    if (!strcmp(level,"minimum") || !strcmp(level,"repeat")) return 7;
+    if (!strcmp(level,"four") || !strcmp(level,"data") || !strcmp(level,"linear")) return 1;
+    if (!strcmp(level,"moves") || !strcmp(level,"scoped") || !strcmp(level,"cfg")) return 3;
+    if (!strcmp(level,"minimum") || !strcmp(level,"repeat") || !strcmp(level,"owned")) return 7;
     return -1;
 }
 
