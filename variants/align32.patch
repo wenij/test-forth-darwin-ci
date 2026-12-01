@@ -1,0 +1,11 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -527,4 +527,7 @@
+     body body 152 + sc-reread-closed? 0= IF EXIT THEN
+-    CODE-HERE 512 + CODE-LIMIT U> IF EXIT THEN
++    CODE-HERE 572 + CODE-LIMIT U> IF EXIT THEN
++    32 CODE-HERE 100 + - 63 AND LOCAL padding
++    padding 0 ?DO $D503201F IC, 4 +LOOP
+     CODE-HERE LOCAL steady head body sc-cell-page-code,
++    60 padding - 0 ?DO $D503201F IC, 4 +LOOP
+     steady body 148 + - 2/ 2/ $3FFFFFF AND $14000000 OR

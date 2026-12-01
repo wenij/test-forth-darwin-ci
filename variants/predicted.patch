@@ -1,0 +1,89 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -383,8 +383,7 @@
+     $D1003DAD IC,                      \ sub x13,x13,#15
++    $9E6700D4 IC,                      \ fmov d20,x6
++    $D1008386 IC,                      \ sub x6,x28,#32
++    $AA1603F1 IC,                      \ mov x17,x22
+     $EB0D005F IC,                      \ cmp x2,x13
+-    [ DARWIN? ] [IF]
+-    $54000628 IC,                      \ b.hi leave_page
+-    [ELSE]
+-    $540005C8 IC,                      \ b.hi leave_page
+-    [THEN]
++    $54000688 IC,                      \ b.hi leave_page
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -393,8 +392,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    [ DARWIN? ] [IF]
+-    $54000701 IC,                      \ b.ne changed
+-    [ELSE]
+-    $540006A1 IC,                      \ b.ne changed
+-    $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+-    [THEN]
++    $54000781 IC,                      \ b.ne changed
+     $AA0203E1 IC,                      \ mov x1,x2
+@@ -404,13 +398,6 @@
+     $EB0C017F IC,                      \ cmp x11,x12
+-    [ DARWIN? ] [IF]
+-    $5400034D IC,                      \ b.le ordered
+-    $A9FE279E IC,                      \ ldp x30,x9,[x28,#-32]!
+-    $EB0003DF IC,                      \ cmp x30,x0
+-    $FA560120 IC,                      \ ccmp x9,x22,#0,eq
+-    $54000721 IC,                      \ b.ne rebuild
+-    [ELSE]
+-    $540002ED IC,                      \ b.le ordered
+-    $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
+-    [THEN]
+-    $AA1C03F6 IC,                      \ mov x22,x28
++    $5400038D IC,                      \ b.le ordered
++    $A90044C0 IC,                      \ stp x0,x17,[x6]
++    $AA0603FC IC,                      \ mov x28,x6
++    $AA0603F6 IC,                      \ mov x22,x6
+     $F940004E IC,                      \ ldr x14,[x2]
+@@ -419,3 +406,6 @@
+     $F900002E IC,                      \ str x14,[x1]
+-    $A8C25B9E IC,                      \ ldp x30,x22,[x28],#32
++    $A94058DE IC,                      \ ldp x30,x22,[x6]
++    $910080DC IC,                      \ add x28,x6,#32
++    $EB1102DF IC,                      \ cmp x22,x17
++    $540006E1 IC,                      \ b.ne update_parent
+     $910004E7 IC,                      \ add x7,x7,#1
+@@ -423,7 +413,4 @@
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+-    [ DARWIN? ] [IF]
+-    $54FFFCC7 IC,                      \ b.vc again
+-    [ELSE]
+-    $54FFFD07 IC,                      \ b.vc again
+-    [THEN]
++    $54FFFCA7 IC,                      \ b.vc again
++    $9E660286 IC,                      \ fmov x6,d20
+     $AA0003F1 IC,                      \ mov x17,x0
+@@ -439,5 +426,4 @@
+     body 188 + $14000000 BRANCH-INSTRUCTION, \ old-done
+-    [ DARWIN? ] [IF]
++    $9E660286 IC,                      \ fmov x6,d20
+     $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+-    [THEN]
+     $AA1003F1 IC,                      \ mov x17,x16
+@@ -453,2 +439,3 @@
+     body 152 + $14000000 BRANCH-INSTRUCTION, \ old-join
++    $9E660286 IC,                      \ fmov x6,d20
+     $AA0003F1 IC,                      \ mov x17,x0
+@@ -465,2 +452,3 @@
+     head $14000000 BRANCH-INSTRUCTION, \ old-head
++    $9E660286 IC,                      \ fmov x6,d20
+     $AA0A03F1 IC,                      \ mov x17,x10
+@@ -476,6 +464,4 @@
+     body 32 - DUP sc-emitted-op SWAP sc-target19 $14000000 BRANCH-INSTRUCTION, \ old-slow
+-    [ DARWIN? ] [IF]
+-    $A9005B80 IC,                      \ stp x0,x22,[x28]
+-    $17FFFFC7 IC,                      \ b enter_swap
+-    [THEN]
++    $AA1603F1 IC,                      \ mov x17,x22
++    $17FFFFC9 IC,                      \ b resume
+ ;
+@@ -483,2 +469,3 @@
+ \ The additional entry is reached only at the original swap's unconditional exit.
++
+ : sc-cells-head? { head body }

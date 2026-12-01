@@ -1,230 +1,44 @@
 name: Darwin arm64 and Rosetta
-
 on:
   workflow_dispatch:
     inputs:
       runtime_tag:
-        description: Tag of the Darwin runtime release to test
-        default: runtime-v1
+        description: Verified runtime to profile
         required: true
+        default: runtime-v21
         type: string
-      capture_callers:
-        description: Save the measured ordinary and Rosetta callers after all timing rounds
-        required: false
-        default: false
-        type: boolean
-      physical_study:
-        description: Compare v13, Rosetta and physical store costs on one runner
-        required: false
-        default: false
-        type: boolean
-      physical_model:
-        description: Select the native cost model used by physical_study
-        required: false
-        default: traffic
-        type: choice
-        options:
-          - traffic
-          - observable
-          - cfg
-      cold_contracts:
-        description: Check ordinary bindings, saved cold startup and compile fallback with v13
-        required: false
-        default: false
-        type: boolean
-      baseline_026:
-        description: Compare the EXP-026 safe baseline with v13 safe, v13 numeric and Rosetta
-        required: false
-        default: false
-        type: boolean
-      caller_probe:
-        description: Capture caller machine code and run placement and store tests only
-        required: false
-        default: false
-        type: boolean
-
-      include_study:
-        description: Compare ordinary heap INCLUDE latency across both architectures
-        required: false
-        default: false
-        type: boolean
-
-      matmul_headers:
-        description: Isolate historical caller and header placement with a same-job Rosetta control
-        required: false
-        default: false
-        type: boolean
-
-      store_study:
-        description: Include three v12 store sequences in the caller measurements
-        required: false
-        default: false
-        type: boolean
-
 permissions:
   contents: read
-
 jobs:
   compare:
     runs-on: macos-26
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
-      - name: Confirm arm64 and Rosetta
+      - name: Verify machine and package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNTIME_TAG: ${{ inputs.runtime_tag }}
         run: |
+          set -eu
           test "$(uname -m)" = arm64
           test "$(/usr/bin/arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated)" = 1
-          sw_vers
-          sysctl -n hw.model
-          df -h "$RUNNER_TEMP"
-
-      - name: Download and verify the runtime
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUNTIME_TAG: ${{ inputs.runtime_tag }}
-        run: |
+          test "$RUNTIME_TAG" = runtime-v21
           mkdir "$RUNNER_TEMP/runtime"
-          gh release download --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz \
-            --dir "$RUNNER_TEMP" -- "$RUNTIME_TAG"
-          tar -xzf "$RUNNER_TEMP/darwin-runtime.tar.gz" -C "$RUNNER_TEMP/runtime"
-          cd "$RUNNER_TEMP/runtime"
-          shasum -a 256 --check SHA256SUMS
-          file bin/iforth-a64 bin/iforth-x64
-
-      - name: Compare v13, Rosetta and the native loop models
-        if: inputs.physical_study
-        env:
-          IFORTH_MODEL_SCOPE: ${{ inputs.physical_model }}
-          RUNTIME_TAG: ${{ inputs.runtime_tag }}
-          MIXED: ${{ inputs.cold_contracts || inputs.baseline_026 || inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          unset PYTHONOPTIMIZE
-          test "$RUNTIME_TAG" = runtime-v13
-          test "$MIXED" = false
-          (cd "$RUNNER_TEMP" && echo 'd326c91e21413f00d9ca0eaa288bbfcec080435abbfe3f9249f8d4b91223b018  darwin-runtime.tar.gz' | shasum -a 256 --check)
-          python3 physical_compare.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/physical-study"
-
-      - name: Verify v13 cold startup and ordinary fallback
-        if: inputs.cold_contracts
-        env:
-          RUNTIME_TAG: ${{ inputs.runtime_tag }}
-          MIXED: ${{ inputs.baseline_026 || inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          unset PYTHONOPTIMIZE
-          test "$RUNTIME_TAG" = runtime-v13
-          test "$MIXED" = false
-          (cd "$RUNNER_TEMP" && echo 'd326c91e21413f00d9ca0eaa288bbfcec080435abbfe3f9249f8d4b91223b018  darwin-runtime.tar.gz' | shasum -a 256 --check)
-          python3 cold_contract.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/cold-contracts"
-
-      - name: Prepare published EXP-026 baseline for the four-way benchmark
-        if: inputs.baseline_026
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUNTIME_TAG: ${{ inputs.runtime_tag }}
-          MIXED: ${{ inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study || inputs.cold_contracts }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          unset PYTHONOPTIMIZE
-          test "$RUNTIME_TAG" = runtime-v13
-          test "$MIXED" = false
-          mkdir -p "$RUNNER_TEMP/historical/runtime"
-          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/historical"
-          (cd "$RUNNER_TEMP/historical" && echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check)
-          tar -xzf "$RUNNER_TEMP/historical/darwin-runtime.tar.gz" -C "$RUNNER_TEMP/historical/runtime"
-          python3 from_026.py --historical "$RUNNER_TEMP/historical/runtime" --selected "$RUNNER_TEMP/runtime" --view "$RUNNER_TEMP/from-026" --receipt "$RUNNER_TEMP/from-026.json"
-
-      - name: Isolate historical matmul caller and header placement
-        if: inputs.matmul_headers
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          unset PYTHONOPTIMIZE
-          python3 matmul_headers.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/headers"
-
-      - name: Compare fresh and resident ordinary INCLUDE
-        if: inputs.include_study && !inputs.matmul_headers
-        env:
-          RUNTIME_TAG: ${{ inputs.runtime_tag }}
-          GH_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          mkdir -p "$RUNNER_TEMP/previous/runtime"
-          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/previous"
-          cd "$RUNNER_TEMP/previous"
-          echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP" -- "$RUNTIME_TAG"
+          cd "$RUNNER_TEMP"
+          echo "cf8235078e8f5f449e254d31339053f097c6d6b83acb10fc91cd9e545cff1bfd  darwin-runtime.tar.gz" | shasum -a 256 --check
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
-          cd "$GITHUB_WORKSPACE"
-          python3 include_probe.py --tag "$RUNTIME_TAG" --runtime "$RUNNER_TEMP/runtime" --previous "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/include-study"
-
-      - name: Inspect actual callers and compare store costs
-        if: inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers
-        env:
-          STORE_STUDY: ${{ inputs.store_study }}
-        run: |
-          make -C "$RUNNER_TEMP" -f /dev/null VPATH="$GITHUB_WORKSPACE" CC=clang CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Werror" store_replay
-          args=()
-          if [[ "$STORE_STUDY" == true ]]; then
-            make -C "$RUNNER_TEMP" -f "$GITHUB_WORKSPACE/Makefile.stores" SOURCE="$GITHUB_WORKSPACE/store_sensitivity.c" all
-            args+=(--store-study "$RUNNER_TEMP")
-          fi
-          python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
-
-      - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 && !inputs.cold_contracts && !inputs.capture_callers }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          mkdir -p "$RUNNER_TEMP/previous/runtime"
-          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/previous"
-          cd "$RUNNER_TEMP/previous"
-          echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check
-          tar -xzf darwin-runtime.tar.gz -C runtime
-          (cd runtime && shasum -a 256 --check SHA256SUMS)
-          cd "$GITHUB_WORKSPACE"
-          python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
-
-      - name: Compile and compare the iForth workloads
-        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.cold_contracts }}
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          unset PYTHONOPTIMIZE
-          directory="$RUNNER_TEMP/runtime"
-          if [[ "${{ inputs.baseline_026 }}" == true ]]; then directory="$RUNNER_TEMP/from-026"; fi
-          args=()
-          if [[ "${{ inputs.capture_callers }}" == true ]]; then args+=(--capture-callers); fi
-          python3 benchmark.py --runtime "$directory" --out "$RUNNER_TEMP/results" "${args[@]}"
-          python3 report.py "$RUNNER_TEMP/results/summary.json" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload measurements
+      - name: Interleave compiler variants and Rosetta
+        run: python3 -B placements.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/sample"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: darwin-comparison
+          name: placements
           path: |
-            ${{ runner.temp }}/physical-study/summary.json
-            ${{ runner.temp }}/physical-study/*/*.raw
-            ${{ runner.temp }}/physical-study/model-commands.jsonl
-            ${{ runner.temp }}/physical-study/model/verified.json
-            ${{ runner.temp }}/include-study/**/*.raw
-            ${{ runner.temp }}/include-study/summary.json
-            ${{ runner.temp }}/callers/summary.json
-            ${{ runner.temp }}/callers/*/*.raw
-            ${{ runner.temp }}/cold-contracts/summary.json
-            ${{ runner.temp }}/cold-contracts/*/*.raw
-            ${{ runner.temp }}/from-026.json
-            ${{ runner.temp }}/results/summary.json
-            ${{ runner.temp }}/results/*.raw
-            ${{ runner.temp }}/headers/summary.json
-            ${{ runner.temp }}/headers/*/*.raw
-            ${{ runner.temp }}/matmul/summary.json
-            ${{ runner.temp }}/matmul/*/*.raw
-          if-no-files-found: ignore
+            ${{ runner.temp }}/sample/summary.json
+            ${{ runner.temp }}/sample/*/*.raw
           retention-days: 7
