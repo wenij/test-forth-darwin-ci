@@ -20,6 +20,12 @@ on:
         default: false
         type: boolean
 
+      matmul_headers:
+        description: Isolate historical caller and header placement with a same-job Rosetta control
+        required: false
+        default: false
+        type: boolean
+
       store_study:
         description: Include three v12 store sequences in the caller measurements
         required: false
@@ -59,8 +65,16 @@ jobs:
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
 
+      - name: Isolate historical matmul caller and header placement
+        if: inputs.matmul_headers
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          unset PYTHONOPTIMIZE
+          python3 matmul_headers.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/headers"
+
       - name: Compare fresh and resident ordinary INCLUDE
-        if: inputs.include_study
+        if: inputs.include_study && !inputs.matmul_headers
         env:
           RUNTIME_TAG: ${{ inputs.runtime_tag }}
           GH_TOKEN: ${{ github.token }}
@@ -76,7 +90,7 @@ jobs:
           python3 include_probe.py --tag "$RUNTIME_TAG" --runtime "$RUNNER_TEMP/runtime" --previous "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/include-study"
 
       - name: Inspect actual callers and compare store costs
-        if: inputs.caller_probe && !inputs.include_study
+        if: inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers
         env:
           STORE_STUDY: ${{ inputs.store_study }}
         run: |
@@ -89,7 +103,7 @@ jobs:
           python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
 
       - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.caller_probe && !inputs.include_study }}
+        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -104,7 +118,7 @@ jobs:
           python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
 
       - name: Compile and compare the iForth workloads
-        if: ${{ !inputs.caller_probe && !inputs.include_study }}
+        if: ${{ !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers }}
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
@@ -124,6 +138,8 @@ jobs:
             ${{ runner.temp }}/callers/*/*.raw
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/*.raw
+            ${{ runner.temp }}/headers/summary.json
+            ${{ runner.temp }}/headers/*/*.raw
             ${{ runner.temp }}/matmul/summary.json
             ${{ runner.temp }}/matmul/*/*.raw
           if-no-files-found: ignore
