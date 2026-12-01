@@ -1,0 +1,41 @@
+{
+  "original": "1204d9d7c113a8b23bc9859486e4bfbda7124684ea10d99c9bdcebd3a8f3750b",
+  "cases": {
+    "absolute": {
+      "module": "de20f24f26185c5f55a7a7aa2c905f71d97e9bff3f2b26588d7ade5f682a4871",
+      "patch": "700cc339b8a0404100d06729208b4d72b7475ff7f7996cf5dd3be813ccea8297",
+      "scope": "physical",
+      "work": "bubble"
+    },
+    "split": {
+      "module": "4fc18dfea75e8b24f8e9bda5ed76894bac88746a7aecf5c62d68bba23f795acf",
+      "patch": "8420602db84016b33a86de0617d405a1bef950f60630202c51d43318c88787a0",
+      "scope": "physical",
+      "work": "bubble"
+    },
+    "shadow": {
+      "module": "e63d8e902aaf9f93295e4c3806b56677ff99d6e8f07bb9050995f602c07e60c4",
+      "patch": "9807fe4e783d4420ae163a63d09469485be32b96dbf442c45c947a4c9a6e600f",
+      "scope": "physical",
+      "work": "bubble"
+    },
+    "unroll2": {
+      "module": "68553ccde871649b4a24d022d80e9802f93338eddc14c424f226afa2150846b8",
+      "patch": "120b2cc53cdd19a560988a51d31d1e0d658e3b508ec94dc250d6e4646f0c1166",
+      "scope": "physical",
+      "work": "bubble"
+    },
+    "unroll4": {
+      "module": "4fef7d4f1900589e3585819c8aa6e028a3d8fee84fe1d31ca188e6698760fd66",
+      "patch": "44dba6fea6e1f7a259e9fe1b300723845b87b18bfeec3f6aeb4571ea0a25bc59",
+      "scope": "physical",
+      "work": "bubble"
+    },
+    "byte-scan": {
+      "module": "9358dbc71e68c20b49dad7d904c19a2f9ce0c5344720ab07384bfd4f13547901",
+      "patch": "9ec58546c358f74fb4f08ee9bead31945d72e6b12c89e21ed31341c4d5f4bd25",
+      "scope": "physical",
+      "work": "sieve-heap"
+    }
+  }
+}

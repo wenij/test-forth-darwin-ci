@@ -1,0 +1,56 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -700,5 +700,5 @@
+     $A9002347 IC,                                                    \ stp x7,x8,[x26]
+-    $54000486 IC,                                                    \ b.vs finished
++    $54000626 IC,                                                    \ b.vs finished
+     $EB0D00FF IC,                                                    \ cmp x7,x13
+-    $54000362 IC,                                                    \ b.hs boundary
++    $54000502 IC,                                                    \ b.hs boundary
+     $8B070060 IC,                                                    \ add x0,x3,x7
+@@ -707,8 +707,7 @@
+     $EA0A021F IC,                                                    \ tst x16,x10
+-    $540000C0 IC,                                                    \ b.eq first_read
++    $540000A0 IC,                                                    \ b.eq first_read
+     $39400001 IC,                                                    \ ldrb w1,[x0]
+-    $B5000201 IC,                                                    \ cbnz x1,nonzero
+-    $AA0703E2 IC,                                                    \ mov x2,x7
++    $B50003A1 IC,                                                    \ cbnz x1,nonzero
+     head DUP sc-emitted-op SWAP sc-target19 9 sc-adr                 \ adr x9,.
+-    $17FFFFF1 IC,                                                    \ b advance
++    $1400000B IC,                                                    \ b zero_run
+     $F81E836D IC,                                                    \ stur x13,[x27,#-24]
+@@ -721,6 +720,20 @@
+     $AA10014A IC,                                                    \ orr x10,x10,x16
+-    $B5000081 IC,                                                    \ cbnz x1,nonzero
++    $B5000241 IC,                                                    \ cbnz x1,nonzero
++    $AA1103E9 IC,                                                    \ mov x9,x17
++    $B2402C10 IC,                                                    \ orr x16,x0,#4095
++    $CB030210 IC,                                                    \ sub x16,x16,x3
++    $D10005A2 IC,                                                    \ sub x2,x13,#1
++    $EB02021F IC,                                                    \ cmp x16,x2
++    $9A823210 IC,                                                    \ csel x16,x16,x2,lo
+     $AA0703E2 IC,                                                    \ mov x2,x7
+-    $AA1103E9 IC,                                                    \ mov x9,x17
+-    $17FFFFE5 IC,                                                    \ b advance
++    $910004E7 IC,                                                    \ add x7,x7,#1
++    $B1000508 IC,                                                    \ adds x8,x8,#1
++    $A9002347 IC,                                                    \ stp x7,x8,[x26]
++    $54000246 IC,                                                    \ b.vs finished
++    $EB1000FF IC,                                                    \ cmp x7,x16
++    $54FFFC08 IC,                                                    \ b.hi check_index
++    $8B070060 IC,                                                    \ add x0,x3,x7
++    $39400001 IC,                                                    \ ldrb w1,[x0]
++    $34FFFEE1 IC,                                                    \ cbz w1,next_zero
++    $14000001 IC,                                                    \ b nonzero
+     $8B0700EB IC,                                                    \ add x11,x7,x7
+@@ -728,3 +741,3 @@
+     $AA0B03E4 IC,                                                    \ mov x4,x11
+-    $17FFFFB7 IC,                                                    \ b inner
++    $17FFFFAA IC,                                                    \ b inner
+     $F81F837F IC,                                                    \ stur xzr,[x27,#-8]
+@@ -790,3 +803,3 @@
+     head 56 + sc-emitted-op inner 108 + sc-emitted-op <> IF EXIT THEN
+-    CODE-HERE 548 + CODE-LIMIT U> IF EXIT THEN
++    CODE-HERE 600 + CODE-LIMIT U> IF EXIT THEN
+     CODE-HERE LOCAL steady head inner tail sc-byte-pages-code,
