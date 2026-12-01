@@ -5,7 +5,7 @@ on:
       runtime_tag:
         description: Verified runtime to profile
         required: true
-        default: runtime-v22
+        default: runtime-v23
         type: string
 permissions:
   contents: read
@@ -25,11 +25,11 @@ jobs:
           set -eu
           test "$(uname -m)" = arm64
           test "$(/usr/bin/arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated)" = 1
-          test "$RUNTIME_TAG" = runtime-v22
+          test "$RUNTIME_TAG" = runtime-v23
           mkdir "$RUNNER_TEMP/runtime"
           gh release download --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP" -- "$RUNTIME_TAG"
           cd "$RUNNER_TEMP"
-          echo "40fb5e00dcc5c502a2a1c554cec8349a1f331e348cfccffea2a5dec77f7060ca  darwin-runtime.tar.gz" | shasum -a 256 --check
+          echo "e8a8bc05650f836f5cca49a3ae1fe4e60efacfade7b42cecb2d9111626e3f3fd  darwin-runtime.tar.gz" | shasum -a 256 --check
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
       - name: Time both builds then sample two separate repetitions
