@@ -1,0 +1,2 @@
+cpu.dylib: cpu.c
+	$(CC) -O2 -Wall -Wextra -Werror -dynamiclib cpu.c -o cpu.dylib

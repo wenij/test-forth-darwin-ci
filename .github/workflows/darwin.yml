@@ -37,8 +37,10 @@ jobs:
           echo "$runtime_sha  darwin-runtime.tar.gz" | shasum -a 256 --check
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
+      - name: Build the child CPU observer with the macOS SDK
+        run: make -f Makefile.cpu
       - name: Fully interleave each workload with its same-runner control
-        run: python3 -B paired_benchmark.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/results" --capture-callers
+        run: python3 -B cpu_benchmark.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/results" --capture-callers
       - uses: actions/upload-artifact@v4
         if: always()
         with:
