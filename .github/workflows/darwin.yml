@@ -25,11 +25,15 @@ jobs:
           set -eu
           test "$(uname -m)" = arm64
           test "$(/usr/bin/arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated)" = 1
-          test "$RUNTIME_TAG" = runtime-v21
+          case "$RUNTIME_TAG" in
+            runtime-v21) runtime_sha=cf8235078e8f5f449e254d31339053f097c6d6b83acb10fc91cd9e545cff1bfd ;;
+            runtime-v22) runtime_sha=40fb5e00dcc5c502a2a1c554cec8349a1f331e348cfccffea2a5dec77f7060ca ;;
+            *) exit 2 ;;
+          esac
           mkdir "$RUNNER_TEMP/runtime"
           gh release download --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP" -- "$RUNTIME_TAG"
           cd "$RUNNER_TEMP"
-          echo "cf8235078e8f5f449e254d31339053f097c6d6b83acb10fc91cd9e545cff1bfd  darwin-runtime.tar.gz" | shasum -a 256 --check
+          echo "$runtime_sha  darwin-runtime.tar.gz" | shasum -a 256 --check
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
       - name: Verify default, fallback, Rosetta and saved cold startup
