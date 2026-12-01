@@ -13,6 +13,14 @@ on:
         required: false
         default: false
         type: boolean
+      physical_model:
+        description: Select the native cost model used by physical_study
+        required: false
+        default: traffic
+        type: choice
+        options:
+          - traffic
+          - observable
       cold_contracts:
         description: Check ordinary bindings, saved cold startup and compile fallback with v13
         required: false
@@ -83,6 +91,7 @@ jobs:
       - name: Compare v13, Rosetta and the native loop models
         if: inputs.physical_study
         env:
+          IFORTH_MODEL_SCOPE: ${{ inputs.physical_model }}
           RUNTIME_TAG: ${{ inputs.runtime_tag }}
           MIXED: ${{ inputs.cold_contracts || inputs.baseline_026 || inputs.caller_probe || inputs.include_study || inputs.matmul_headers || inputs.store_study }}
           PYTHONDONTWRITEBYTECODE: '1'

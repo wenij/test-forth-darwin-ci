@@ -10,12 +10,13 @@ from pathlib import Path
 from statistics import median
 
 import benchmark
+import model_rules
 from caller_probe import capture, pinned
 
 WORDS = ("bubble","sieve-heap","fannkuch-heap")
 FORTH = ("safe-a","safe-b","fixed-safe","rosetta")
 MODELS = tuple(f"model-{rule}-{form}" for form in ("same","nop","compact")
-               for rule in ("full","four","moves","minimum") if not (rule=="full" and form=="compact"))
+               for rule in model_rules.RULES if not (rule=="full" and form=="compact"))
 FIXED = {
     "bubble": (0x1000020e000,"1f17408ac746c7251277ce80503fa83c531e8edc9ca07e5d0ea7e0b13f82de45"),
     "do-sieve": (0x10000302000,"709dac216da359814cb5fa741d06198d29a7c7f0a784fa0e549cce0b9701fa24"),
@@ -88,7 +89,7 @@ def run(a):
     a.out.mkdir()
     report=dict(status="RUNNING", run=os.environ.get("GITHUB_RUN_ID"), commit=os.environ.get("GITHUB_SHA"),
                 host=platform.uname()._asdict(),program=benchmark.SOURCE,fixture=benchmark.FIXTURE,
-                runtime={},samples=[])
+                runtime={},samples=[],model_study=model_rules.STUDY,model_rules=model_rules.RULES)
     path=a.out/"summary.json"
     sessions={}
     model=None
@@ -124,7 +125,7 @@ def run(a):
                                for name in ("physical-model","physical-core","physical.S","table.h")}
         report["source_files"]={name:benchmark.hashfile(Path(__file__).with_name(name))
                                 for name in ("physical_compare.py","physical_model.py","model_oracle.py",
-                                             "events.json","resident.py","model_driver.c")}
+                                             "events.json","resident.py","model_driver.c","model_rules.py")}
         report["compiler"]=subprocess.check_output(["cc","--version"],text=True).splitlines()[0]
         model=subprocess.Popen([str(output/"physical-model")],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
         expect=2166136261

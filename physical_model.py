@@ -8,13 +8,14 @@ import struct
 import subprocess
 from pathlib import Path
 import model_oracle
+import model_rules
 
 HERE=Path(__file__).resolve().parent
 KEYS={"bubble":("bubble","1f17408ac746c7251277ce80503fa83c531e8edc9ca07e5d0ea7e0b13f82de45",0x1000020e000,0x2d4,0x3dc,0x268),
       "sieve":("do-sieve","709dac216da359814cb5fa741d06198d29a7c7f0a784fa0e549cce0b9701fa24",0x10000302000,0x3a4,0x4c4,0x3a0)}
-EVENTS=json.loads((HERE/'events.json').read_text())
+EVENTS=model_rules.bind_events(json.loads((HERE/'events.json').read_text()))
 BITS={'four':0,'moves':1,'arithmetic':2}
-LEVELS={'full':0,'four':1,'moves':3,'minimum':7}
+LEVELS=dict(zip(model_rules.RULES,(0,1,3,7)))
 STATIC=['common']+[a+'_'+b for b in ('nop','compact') for a in LEVELS]
 
 def words32(data):
