@@ -14,6 +14,12 @@ on:
         default: false
         type: boolean
 
+      include_study:
+        description: Compare ordinary heap INCLUDE latency across both architectures
+        required: false
+        default: false
+        type: boolean
+
       store_study:
         description: Include three v12 store sequences in the caller measurements
         required: false
@@ -53,8 +59,24 @@ jobs:
           shasum -a 256 --check SHA256SUMS
           file bin/iforth-a64 bin/iforth-x64
 
+      - name: Compare fresh and resident ordinary INCLUDE
+        if: inputs.include_study
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          echo "d34ee032fb47408ea3c475efefbe23647f540429f07c426b39f670beed234b4d  $RUNNER_TEMP/darwin-runtime.tar.gz" | shasum -a 256 --check
+          mkdir -p "$RUNNER_TEMP/previous/runtime"
+          gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/previous"
+          cd "$RUNNER_TEMP/previous"
+          echo '7d653cd8cac5406db7af1d06a34c551e2f8ab10bd01b33657bf0429aa0b7f747  darwin-runtime.tar.gz' | shasum -a 256 --check
+          tar -xzf darwin-runtime.tar.gz -C runtime
+          (cd runtime && shasum -a 256 --check SHA256SUMS)
+          cd "$GITHUB_WORKSPACE"
+          python3 include_probe.py --runtime "$RUNNER_TEMP/runtime" --previous "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/include-study"
+
       - name: Inspect actual callers and compare store costs
-        if: inputs.caller_probe
+        if: inputs.caller_probe && !inputs.include_study
         env:
           STORE_STUDY: ${{ inputs.store_study }}
         run: |
@@ -67,7 +89,7 @@ jobs:
           python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
 
       - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.caller_probe }}
+        if: ${{ !inputs.caller_probe && !inputs.include_study }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -82,7 +104,7 @@ jobs:
           python3 matmul_probe.py --runtime "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/matmul"
 
       - name: Compile and compare the iForth workloads
-        if: ${{ !inputs.caller_probe }}
+        if: ${{ !inputs.caller_probe && !inputs.include_study }}
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
@@ -96,6 +118,8 @@ jobs:
         with:
           name: darwin-comparison
           path: |
+            ${{ runner.temp }}/include-study/**/*.raw
+            ${{ runner.temp }}/include-study/summary.json
             ${{ runner.temp }}/callers/summary.json
             ${{ runner.temp }}/callers/*/*.raw
             ${{ runner.temp }}/results/summary.json

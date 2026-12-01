@@ -31,7 +31,7 @@ def pinned(trial, src, name, enabled):
     return include(trial, "\n".join(lines)+"\n", name, False)
 
 
-def capture(t, translated):
+def capture(t, translated, words=WORDS):
     t.call(": cp-octets SWAP ?DO I C@ U. LOOP ;")
     if translated:
         # The upper bound is the next CFA across all live word lists,
@@ -49,7 +49,7 @@ def capture(t, translated):
         return bytes(values)
 
     found = {}
-    for word in WORDS:
+    for word in words:
         if translated:
             xt, header, limit = t.numbers(f"' {word} . HEAD' {word} HEAD> @ DUP . cp-end .")
             assert 0 < limit-header <= 65536
