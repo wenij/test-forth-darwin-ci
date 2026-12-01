@@ -1,0 +1,30 @@
+{
+  "original": "9358dbc71e68c20b49dad7d904c19a2f9ce0c5344720ab07384bfd4f13547901",
+  "cases": {
+    "store-step": {
+      "module": "e7207d576c63d26c7856af481ee6efe7f2dbaa6f89d361c164c9707cc6848cad",
+      "patch": "10f8b3fb4fa10dbb37d247eebfac7aa6762225f2eae459bfbb39b365d11395ae",
+      "scope": "physical"
+    },
+    "store-pair": {
+      "module": "49dad045237cd74a822d052ca121632f8def99e9804d554f9910753404acd425",
+      "patch": "48ff216cc6e51c208ac7f8c3da4ffff089381e26338d4f2ea5da533dda4ed2f3",
+      "scope": "physical"
+    },
+    "load-step": {
+      "module": "8ce84d90ba5977dfde6d16aa9bde5b8f168c8aba0a4b02827d2d12b0edda667c",
+      "patch": "597b24821607bbf1f053ade84584dc2eddc08b6e18a47fa4855a058ea5f80158",
+      "scope": "physical"
+    },
+    "load-pair": {
+      "module": "a152db22906063f76ca661c803e5345f193b1b6422da9783bbd5a850ab31c2a2",
+      "patch": "ea514b1af8444039dbfe99a4e102d57cda44ad2c62496e40fd3e256fe24c35d2",
+      "scope": "physical"
+    },
+    "predicted": {
+      "module": "f399166924d2cf62417d3298a04bc9c9458ad9a1eb7c5db4d3471a4763bacb60",
+      "patch": "4a351cdbe85c145acc7a5124a131b561eec48de0586aacb0b28654a1789a0df0",
+      "scope": "physical"
+    }
+  }
+}
