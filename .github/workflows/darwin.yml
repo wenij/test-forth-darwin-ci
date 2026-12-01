@@ -62,10 +62,10 @@ jobs:
       - name: Compare fresh and resident ordinary INCLUDE
         if: inputs.include_study
         env:
+          RUNTIME_TAG: ${{ inputs.runtime_tag }}
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          echo "d34ee032fb47408ea3c475efefbe23647f540429f07c426b39f670beed234b4d  $RUNNER_TEMP/darwin-runtime.tar.gz" | shasum -a 256 --check
           mkdir -p "$RUNNER_TEMP/previous/runtime"
           gh release download runtime-v2 --repo "$GITHUB_REPOSITORY" --pattern darwin-runtime.tar.gz --dir "$RUNNER_TEMP/previous"
           cd "$RUNNER_TEMP/previous"
@@ -73,7 +73,7 @@ jobs:
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
           cd "$GITHUB_WORKSPACE"
-          python3 include_probe.py --runtime "$RUNNER_TEMP/runtime" --previous "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/include-study"
+          python3 include_probe.py --tag "$RUNTIME_TAG" --runtime "$RUNNER_TEMP/runtime" --previous "$RUNNER_TEMP/previous/runtime" --out "$RUNNER_TEMP/include-study"
 
       - name: Inspect actual callers and compare store costs
         if: inputs.caller_probe && !inputs.include_study

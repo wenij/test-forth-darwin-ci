@@ -10,11 +10,21 @@ from benchmark import FIXTURE, HEAP, SHAPE, Trial, hashfile
 from caller_probe import capture
 
 
-IMAGES = {
+LEGACY_IMAGES = {
     "026": ("previous", "safe", "09b3bbf8bf3cb5a340e3634224935a14cb223da0064c44c81eaeb626208f4c12"),
     "v11": ("runtime", "stock", "afae27a5bfe4155dcc4d5300e8084ebfb919341229b7735e7a062223eba7e01d"),
     "v12": ("runtime", "safe", "6a08eb84db490c4301b517bafb9e200c1706555b6d7133fd948e82bc577937a7"),
     "x64": ("runtime", "x64", "b301cfc1745748f3b4697712064ce5813586e7afc98143712e8c8f883de903cb"),
+}
+RUNTIMES = {
+    "runtime-v12": ("d34ee032fb47408ea3c475efefbe23647f540429f07c426b39f670beed234b4d",
+                    "v12", LEGACY_IMAGES),
+    "runtime-v14": ("4c9156c7068089264b6871ce8f0d483c267b3af69a8a6387b34c4356c7188da4", "v14", {
+        "026": LEGACY_IMAGES["026"],
+        "v13": ("runtime", "stock", "10a82abdad3c26bdf50c6f05ae8db3a7dd5f12b9f15ef91ebf663106d5e26560"),
+        "v14": ("runtime", "safe", "6b276199bd1f094be258ed18da9154c744736d8d5c9c5ea7108093178006130a"),
+        "x64": LEGACY_IMAGES["x64"],
+    }),
 }
 SERVERS = {
     "arm64": "ad280241f367073ba08501b631b03afbb6cccc6602ea343ee048715716a5e692",
@@ -25,7 +35,7 @@ SERVERS = {
 @contextmanager
 def process(args, folder, image):
     folder.mkdir(parents=True)
-    bundle, label, expected = IMAGES[image]
+    bundle, label, expected = args.images[image]
     t = Trial(getattr(args, bundle), folder, label)
     try:
         assert t.info["image"] == expected
@@ -108,14 +118,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("out", "runtime", "previous"):
         parser.add_argument("--" + name, required=True, type=lambda s: Path(s).resolve())
+    parser.add_argument("--tag", choices=RUNTIMES, default="runtime-v12")
     args = parser.parse_args()
+    archive, candidate, args.images = RUNTIMES[args.tag]
+    assert hashfile(args.runtime.parent / "darwin-runtime.tar.gz") == archive
     assert platform.system() == "Darwin" and platform.machine() == "arm64"
     assert hashfile(HEAP) == FIXTURE
     args.out.mkdir()
     data = dict(status="RUNNING", host=platform.uname()._asdict(), fixture=FIXTURE, rows=[])
     save(args, data)
-    group(args, data, "aa", [("left", "v12"), ("right", "v12")])
-    group(args, data, "compare", [(label, label) for label in IMAGES])
+    group(args, data, "aa", [("left", candidate), ("right", candidate)])
+    group(args, data, "compare", [(label, label) for label in args.images])
     assert len(data["rows"]) == 96
     data["status"] = "PASS"
     save(args, data)
