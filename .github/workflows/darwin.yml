@@ -8,6 +8,11 @@ on:
         default: runtime-v1
         required: true
         type: string
+      capture_callers:
+        description: Save the measured ordinary and Rosetta callers after all timing rounds
+        required: false
+        default: false
+        type: boolean
       physical_study:
         description: Compare v13, Rosetta and physical store costs on one runner
         required: false
@@ -171,7 +176,7 @@ jobs:
           python3 caller_probe.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/callers" --replay "$RUNNER_TEMP/store_replay" "${args[@]}"
 
       - name: Compare EXP-025 and EXP-026 matmul placement
-        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 && !inputs.cold_contracts }}
+        if: ${{ !inputs.physical_study && !inputs.caller_probe && !inputs.include_study && !inputs.matmul_headers && !inputs.baseline_026 && !inputs.cold_contracts && !inputs.capture_callers }}
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -193,7 +198,9 @@ jobs:
           unset PYTHONOPTIMIZE
           directory="$RUNNER_TEMP/runtime"
           if [[ "${{ inputs.baseline_026 }}" == true ]]; then directory="$RUNNER_TEMP/from-026"; fi
-          python3 benchmark.py --runtime "$directory" --out "$RUNNER_TEMP/results"
+          args=()
+          if [[ "${{ inputs.capture_callers }}" == true ]]; then args+=(--capture-callers); fi
+          python3 benchmark.py --runtime "$directory" --out "$RUNNER_TEMP/results" "${args[@]}"
           python3 report.py "$RUNNER_TEMP/results/summary.json" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload measurements

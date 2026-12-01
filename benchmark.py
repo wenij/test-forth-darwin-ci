@@ -159,6 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--capture-callers", action="store_true")
     args = parser.parse_args()
     args.runtime = args.runtime.resolve()
     args.out = args.out.resolve()
@@ -205,6 +206,9 @@ def main():
                 for offset in range(0, len(flags), 512):
                     chunk = flags[offset:offset + 512]
                     assert trial.numbers(f"{base} {offset} + {len(chunk)} flag-slice") == list(chunk)
+            if args.capture_callers and label in ("stock", "safe", "x64"):
+                from caller_probe import capture
+                trial.info["callers"] = capture(trial, label == "x64", ("bubble", "cswap", "do-sieve", "flips", "matmul", "nbody"))
             trial.session.bye(10)
             assert trial.session.status == 0
         report["status"] = "PASS"
