@@ -1,0 +1,24 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -386,5 +386,5 @@
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
++    $F9402C91 IC,                      \ ldr x17,[x4,#88]
+     $EB03013F IC,                      \ cmp x9,x3
+-    $F9402C89 IC,                      \ ldr x9,[x4,#88]
+-    $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
++    $FA4A0220 IC,                      \ ccmp x17,x10,#0,eq
+     $540006A1 IC,                      \ b.ne changed
+@@ -397,2 +397,4 @@
+     $540002ED IC,                      \ b.le ordered
++    $910004E7 IC,                      \ add x7,x7,#1
++    $B1000508 IC,                      \ adds x8,x8,#1
+     $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
+@@ -404,4 +406,2 @@
+     $A8C25B9E IC,                      \ ldp x30,x22,[x28],#32
+-    $910004E7 IC,                      \ add x7,x7,#1
+-    $B1000508 IC,                      \ adds x8,x8,#1
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+@@ -442,2 +442,3 @@
+     head $14000000 BRANCH-INSTRUCTION, \ old-head
++    $AA1103E9 IC,                      \ mov x9,x17
+     $AA0A03F1 IC,                      \ mov x17,x10

@@ -1,0 +1,62 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -383,4 +383,15 @@
+     $D1003DAD IC,                      \ sub x13,x13,#15
++    $9E6700F4 IC,                      \ fmov d20,x7
++    $4E181D14 IC,                      \ ins v20.d[1],x8
++    $D2800031 IC,                      \ mov x17,#1
++    $4E080E35 IC,                      \ dup v21.2d,x17
+     $EB0D005F IC,                      \ cmp x2,x13
+-    $540005C8 IC,                      \ b.hi leave_page
++    $540007A8 IC,                      \ b.hi leave_page
++    $CB0201A9 IC,                      \ sub x9,x13,x2
++    $D343FD29 IC,                      \ lsr x9,x9,#3
++    $92F00011 IC,                      \ mov x17,#0x7fffffffffffffff
++    $CB080231 IC,                      \ sub x17,x17,x8
++    $EB09023F IC,                      \ cmp x17,x9
++    $9A893229 IC,                      \ csel x9,x17,x9,lo
++    $8B090C4D IC,                      \ add x13,x2,x9,lsl #3
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -389,3 +400,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    $540006A1 IC,                      \ b.ne changed
++    $540007E1 IC,                      \ b.ne changed
+     $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+@@ -396,3 +407,3 @@
+     $EB0C017F IC,                      \ cmp x11,x12
+-    $540002ED IC,                      \ b.le ordered
++    $540003AD IC,                      \ b.le ordered
+     $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
+@@ -404,7 +415,13 @@
+     $A8C25B9E IC,                      \ ldp x30,x22,[x28],#32
+-    $910004E7 IC,                      \ add x7,x7,#1
+-    $B1000508 IC,                      \ adds x8,x8,#1
+-    $A9002347 IC,                      \ stp x7,x8,[x26]
+-    $54FFFD07 IC,                      \ b.vc again
++    $4EF58694 IC,                      \ add v20.2d,v20.2d,v21.2d
++    $3D800354 IC,                      \ str q20,[x26]
++    $EB0D005F IC,                      \ cmp x2,x13
++    $54FFFD49 IC,                      \ b.ls again
++    $4E183E88 IC,                      \ umov x8,v20.d[1]
++    $D2F00011 IC,                      \ mov x17,#0x8000000000000000
++    $EB11011F IC,                      \ cmp x8,x17
++    $54000361 IC,                      \ b.ne leave_page
+     $AA0003F1 IC,                      \ mov x17,x0
++    $9E660287 IC,                      \ fmov x7,d20
++    $4E183E88 IC,                      \ umov x8,v20.d[1]
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
+@@ -420,2 +437,4 @@
+     $AA1003F1 IC,                      \ mov x17,x16
++    $9E660287 IC,                      \ fmov x7,d20
++    $4E183E88 IC,                      \ umov x8,v20.d[1]
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
+@@ -431,2 +450,4 @@
+     $AA0003F1 IC,                      \ mov x17,x0
++    $9E660287 IC,                      \ fmov x7,d20
++    $4E183E88 IC,                      \ umov x8,v20.d[1]
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
+@@ -443,2 +464,4 @@
+     $AA0A03F1 IC,                      \ mov x17,x10
++    $9E660287 IC,                      \ fmov x7,d20
++    $4E183E88 IC,                      \ umov x8,v20.d[1]
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]

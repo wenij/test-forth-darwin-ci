@@ -1,0 +1,37 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -384,3 +384,3 @@
+     $EB0D005F IC,                      \ cmp x2,x13
+-    $540005C8 IC,                      \ b.hi leave_page
++    $54000628 IC,                      \ b.hi leave_page
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -389,4 +389,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    $540006A1 IC,                      \ b.ne changed
+-    $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
++    $54000701 IC,                      \ b.ne changed
+     $AA0203E1 IC,                      \ mov x1,x2
+@@ -396,4 +395,7 @@
+     $EB0C017F IC,                      \ cmp x11,x12
+-    $540002ED IC,                      \ b.le ordered
+-    $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
++    $5400034D IC,                      \ b.le ordered
++    $A9FE279E IC,                      \ ldp x30,x9,[x28,#-32]!
++    $EB0003DF IC,                      \ cmp x30,x0
++    $FA560120 IC,                      \ ccmp x9,x22,#0,eq
++    $54000721 IC,                      \ b.ne rebuild
+     $AA1C03F6 IC,                      \ mov x22,x28
+@@ -407,3 +409,3 @@
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+-    $54FFFD07 IC,                      \ b.vc again
++    $54FFFCC7 IC,                      \ b.vc again
+     $AA0003F1 IC,                      \ mov x17,x0
+@@ -419,2 +421,3 @@
+     body 188 + $14000000 BRANCH-INSTRUCTION, \ old-done
++    $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+     $AA1003F1 IC,                      \ mov x17,x16
+@@ -453,2 +456,4 @@
+     body 32 - DUP sc-emitted-op SWAP sc-target19 $14000000 BRANCH-INSTRUCTION, \ old-slow
++    $A9005B80 IC,                      \ stp x0,x22,[x28]
++    $17FFFFC7 IC,                      \ b enter_swap
+ ;

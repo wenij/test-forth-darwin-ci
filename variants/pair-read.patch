@@ -1,0 +1,23 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -384,3 +384,3 @@
+     $EB0D005F IC,                      \ cmp x2,x13
+-    $540005C8 IC,                      \ b.hi leave_page
++    $540005A8 IC,                      \ b.hi leave_page
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -389,3 +389,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    $540006A1 IC,                      \ b.ne changed
++    $54000681 IC,                      \ b.ne changed
+     $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+@@ -393,4 +393,3 @@
+     $91002022 IC,                      \ add x2,x1,#8
+-    $F940002B IC,                      \ ldr x11,[x1]
+-    $F940004C IC,                      \ ldr x12,[x2]
++    $A940302B IC,                      \ ldp x11,x12,[x1]
+     $EB0C017F IC,                      \ cmp x11,x12
+@@ -407,3 +406,3 @@
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+-    $54FFFD07 IC,                      \ b.vc again
++    $54FFFD27 IC,                      \ b.vc again
+     $AA0003F1 IC,                      \ mov x17,x0

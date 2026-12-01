@@ -1,0 +1,60 @@
+{
+  "original": "e063ab2ef232d163731489b18081a6d9b3404cdbec388026fdf1752f64c0f928",
+  "cases": {
+    "arr-frame": {
+      "module": "86e42f5dedab3756e984cdb3edb081b81fe599bfc0b5a07c792093f4a52e8794",
+      "patch": "b9cffc59e312a79cbaa4064487d9fd69d7f0569b3981e561a716063d19309438",
+      "scope": "physical"
+    },
+    "absolute-rp": {
+      "module": "07410df6f66db7454fbf6abf054c60135dd0af9afae77802491987601a41562e",
+      "patch": "b55ed29b3fd801ccdf341a89052bf3e40356f439772d872d5c9cf51477085d43",
+      "scope": "physical"
+    },
+    "index-pair": {
+      "module": "5b12f5cd228010ead3026d9922b423790177bb3cc11f91d3d512305141f8941a",
+      "patch": "c77f855acf02af3642c888831b256136b9515c3c452bf295aff816234eb5cd4f",
+      "scope": "physical"
+    },
+    "simd-move": {
+      "module": "3ca3e1de4acf7d89dc3557bb7b8f207947ce4e43f506fadcef93cbc686b29528",
+      "patch": "04e703b5678266a83f03003889b9a2225b12b568e5f49a3d9a917b6e8c00976c",
+      "scope": "physical"
+    },
+    "pair-read": {
+      "module": "58677eb58a83975a3f06cdf278ab32279cda35a637ed60f9799fb8780621bd30",
+      "patch": "8de37f6a71a5b792d5a72855e1320c143fa6535e7744e592b71f95cfdf77a0e4",
+      "scope": "physical"
+    },
+    "early-load": {
+      "module": "e4ff23edfdb5e701026b43702ff4d9b1a7e8c7afa8130dbee72134d2ae3c2b96",
+      "patch": "5bf3c6c00ecb27f37ef22fbfa12b84b6a9ebdc39f4c76116dc069eb18792ffd0",
+      "scope": "physical"
+    },
+    "unroll4": {
+      "module": "e3ccc541be5b9edee554537a854a9d015170d9b3023ec17f97138b5878eec65a",
+      "patch": "11bbba9a2e664ea0a63ac74b4c81055de6dc80158c32c412b6501511beb32f32",
+      "scope": "physical"
+    },
+    "reload-right": {
+      "module": "fb8a37169df0d906371a2fe9eb02bd26a669e1e6d71dded7e5749bcebfcd38b6",
+      "patch": "b8b46c4d0c17676d57a2ff98661dc47e2cde6f5147c4dfce43c451b9fc2c88a0",
+      "scope": "physical"
+    },
+    "frame-read": {
+      "module": "d89e7a40af3a3ab7e28ee7bc4d383856a4abcd11f6608c1ac186afe22a3087bb",
+      "patch": "06b0aa2c0d517da264372c66fdbb36655e69ab737e184e67fe31aaae738e38c0",
+      "scope": "physical"
+    },
+    "late-loop": {
+      "module": "23d86ea86951033dc89b28ddde6f1699ec662449d0a49f7a83e3ed5847ab80c4",
+      "patch": "f8db98f612c8898de9dc616a2590926e7581cc31811e16cb6f70c5b5f45e9c3d",
+      "scope": "observation-model"
+    },
+    "unchanged-leaf": {
+      "module": "096445036fd0b6c4222b68cc848af49719b50038ac179d2641e16501dc4d7166",
+      "patch": "c824d16c139aa42dce374964aa6c8b98390befba7f809b13872eb1ea26ef36bf",
+      "scope": "observation-model"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -383,4 +383,5 @@
+     $D1003DAD IC,                      \ sub x13,x13,#15
++    $D1008391 IC,                      \ sub x17,x28,#32
+     $EB0D005F IC,                      \ cmp x2,x13
+-    $540005C8 IC,                      \ b.hi leave_page
++    $54000608 IC,                      \ b.hi leave_page
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -389,3 +390,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    $540006A1 IC,                      \ b.ne changed
++    $540006E1 IC,                      \ b.ne changed
+     $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+@@ -396,5 +397,6 @@
+     $EB0C017F IC,                      \ cmp x11,x12
+-    $540002ED IC,                      \ b.le ordered
+-    $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
+-    $AA1C03F6 IC,                      \ mov x22,x28
++    $5400032D IC,                      \ b.le ordered
++    $A9005A20 IC,                      \ stp x0,x22,[x17]
++    $AA1103FC IC,                      \ mov x28,x17
++    $AA1103F6 IC,                      \ mov x22,x17
+     $F940004E IC,                      \ ldr x14,[x2]
+@@ -403,3 +405,4 @@
+     $F900002E IC,                      \ str x14,[x1]
+-    $A8C25B9E IC,                      \ ldp x30,x22,[x28],#32
++    $A9405A3E IC,                      \ ldp x30,x22,[x17]
++    $9100823C IC,                      \ add x28,x17,#32
+     $910004E7 IC,                      \ add x7,x7,#1
+@@ -407,3 +410,3 @@
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+-    $54FFFD07 IC,                      \ b.vc again
++    $54FFFCC7 IC,                      \ b.vc again
+     $AA0003F1 IC,                      \ mov x17,x0

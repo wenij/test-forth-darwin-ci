@@ -1,0 +1,50 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -383,4 +383,6 @@
+     $D1003DAD IC,                      \ sub x13,x13,#15
++    $9E6701DC IC,                      \ fmov d28,x14
++    $9E6701FD IC,                      \ fmov d29,x15
+     $EB0D005F IC,                      \ cmp x2,x13
+-    $540005C8 IC,                      \ b.hi leave_page
++    $54000648 IC,                      \ b.hi leave_page
+     $F9401089 IC,                      \ ldr x9,[x4,#32]
+@@ -389,3 +391,3 @@
+     $FA4A0120 IC,                      \ ccmp x9,x10,#0,eq
+-    $540006A1 IC,                      \ b.ne changed
++    $54000761 IC,                      \ b.ne changed
+     $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+@@ -396,9 +398,9 @@
+     $EB0C017F IC,                      \ cmp x11,x12
+-    $540002ED IC,                      \ b.le ordered
++    $5400032D IC,                      \ b.le ordered
+     $A9BE5B80 IC,                      \ stp x0,x22,[x28,#-32]!
+     $AA1C03F6 IC,                      \ mov x22,x28
+-    $F940004E IC,                      \ ldr x14,[x2]
+-    $F940002F IC,                      \ ldr x15,[x1]
+-    $F900004F IC,                      \ str x15,[x2]
+-    $F900002E IC,                      \ str x14,[x1]
++    $FD40005C IC,                      \ ldr d28,[x2]
++    $FD40003D IC,                      \ ldr d29,[x1]
++    $FD00005D IC,                      \ str d29,[x2]
++    $FD00003C IC,                      \ str d28,[x1]
+     $A8C25B9E IC,                      \ ldp x30,x22,[x28],#32
+@@ -410,2 +412,4 @@
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
++    $9E66038E IC,                      \ fmov x14,d28
++    $9E6603AF IC,                      \ fmov x15,d29
+     $9E66024A IC,                      \ fmov x10,d18
+@@ -421,2 +425,4 @@
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
++    $9E66038E IC,                      \ fmov x14,d28
++    $9E6603AF IC,                      \ fmov x15,d29
+     $9E66024A IC,                      \ fmov x10,d18
+@@ -432,2 +438,4 @@
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
++    $9E66038E IC,                      \ fmov x14,d28
++    $9E6603AF IC,                      \ fmov x15,d29
+     $9E66024A IC,                      \ fmov x10,d18
+@@ -444,2 +452,4 @@
+     $A93F7F98 IC,                      \ stp x24,xzr,[x28,#-16]
++    $9E66038E IC,                      \ fmov x14,d28
++    $9E6603AF IC,                      \ fmov x15,d29
+     $9E66024A IC,                      \ fmov x10,d18

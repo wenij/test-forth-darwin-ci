@@ -1,0 +1,15 @@
+--- kernel-compiler.frt
++++ kernel-compiler.frt
+@@ -390,3 +390,2 @@
+     $540006A1 IC,                      \ b.ne changed
+-    $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+     $AA0203E1 IC,                      \ mov x1,x2
+@@ -407,3 +406,3 @@
+     $A9002347 IC,                      \ stp x7,x8,[x26]
+-    $54FFFD07 IC,                      \ b.vc again
++    $54FFFD27 IC,                      \ b.vc again
+     $AA0003F1 IC,                      \ mov x17,x0
+@@ -419,2 +418,3 @@
+     body 188 + $14000000 BRANCH-INSTRUCTION, \ old-done
++    $A93E5B90 IC,                      \ stp x16,x22,[x28,#-32]
+     $AA1003F1 IC,                      \ mov x17,x16
