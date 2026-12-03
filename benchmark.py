@@ -41,6 +41,9 @@ class Trial:
 
         translated = label == "x64"
         server = runtime / "bin" / ("iforth-x64" if translated else "iforth-a64")
+        stock_server = runtime / "bin" / "iforth-a64-stock"
+        if label == "stock" and stock_server.is_file():
+            server = stock_server
         image_name = {"stock": "stock-a64.img", "safe": "candidate-a64.img",
                       "numeric": "candidate-a64.img", "x64": "darwin-x64.img"}[label]
         image = runtime / "bin" / image_name
