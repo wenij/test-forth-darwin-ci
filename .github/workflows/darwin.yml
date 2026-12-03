@@ -7,6 +7,10 @@ on:
         required: true
         default: runtime-v23-77255c2ecc
         type: string
+      server_checks_only:
+        description: Run the native server regressions without benchmarks
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -40,7 +44,15 @@ jobs:
           tar -xzf darwin-runtime.tar.gz -C runtime
           (cd runtime && shasum -a 256 --check SHA256SUMS)
       - name: Fully interleave each workload with its same-runner control
+        if: ${{ !inputs.server_checks_only }}
         run: python3 -B paired_benchmark.py --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/results" --capture-callers
+      - name: Check image loading, the numeric library and bounded shutdown
+        if: ${{ inputs.runtime_tag == 'runtime-v23-938cd32f20' }}
+        run: |
+          bundle="$RUNNER_TEMP/runtime"
+          python3 -B server_regressions.py --root "$bundle/common" \
+            --server "$bundle/bin/iforth-a64" --image "$bundle/bin/candidate-a64.img" \
+            --old-server "$bundle/bin/iforth-a64-stock" --out "$RUNNER_TEMP/server-checks"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,4 +60,14 @@ jobs:
           path: |
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/*.raw
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.runtime_tag == 'runtime-v23-938cd32f20' }}
+        with:
+          name: server-checks
+          path: |
+            ${{ runner.temp }}/server-checks/summary.json
+            ${{ runner.temp }}/server-checks/*.frt
+            ${{ runner.temp }}/server-checks/*.raw
+            ${{ runner.temp }}/server-checks/*.err
           retention-days: 14
