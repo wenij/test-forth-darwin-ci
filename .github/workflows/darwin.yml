@@ -39,6 +39,7 @@ jobs:
             runtime-exp030-d0) runtime_sha=7f65b51ab4cb93b67ea17456eb187180b6bbb3a50462d600c8f9b071a5678c52 ;;
             runtime-exp034-p1c) runtime_sha=ceb93ba120f3356774f4b338a5b17a926e17302dd7b27022f026651a86d88617 ;;
             runtime-exp035-a) runtime_sha=b5cb2c4dacbbbcaf0afc2625b9bc28299144819190df9601ee0b0c78bae117f0 ;;
+            runtime-exp035-b) runtime_sha=9ce78db8689f3f3a5aea8299ca08ce1d122ce0b5350624cc500b637e80859f53 ;;
             *) exit 2 ;;
           esac
           mkdir "$RUNNER_TEMP/runtime"
