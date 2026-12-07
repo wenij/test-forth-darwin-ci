@@ -5,6 +5,11 @@
 數值模式和 Rosetta x64。每項先暖身一次，正式量七輪，並檢查數值、排序結果、
 陣列與堆疊深度。Job summary 有中位數、MAD 與配對勝數，完整樣本在 `darwin-comparison`。
 
+fib、bubble、fannkuch-heap、sieve-heap 在 Rosetta 下單次不到一秒，共用 runner 的一次延遲就可能和整個
+樣本一樣長。這四項每一輪依該輪的角色順序輪流跑三遍，每個角色取三次中最短的時間作為該輪樣本；
+`samples[].runs` 保存三次的原始時間，`repeat` 記錄規則。其餘四項每輪只跑一次。2026-12-04 以前的
+收據每輪都只量一次。
+
 六項原始工作和兩項 heap 對照均有 Rosetta 配對。兩個原始 CREATE 案例只量測原生 A64。
 它們在 Rosetta 會反覆寫入與機器碼共頁的資料。Runner 時間屬於該 VM，M4
 效能驗收需在 M4 上另跑。

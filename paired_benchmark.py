@@ -17,6 +17,12 @@ HEAP = FIXTURES / "fannkuch-heap.frt"
 SOURCE = "8aa82b01380470e636bebbd496c2ec9836029df93c4b7e4c0443538978a5cc63"
 FIXTURE = "b8fc70820318b0e58fef8bdf335ddd2c6817259381bdbc82f2c744f7a7fe8271"
 SHORT = ("fib", "bubble", "fp", "matmul", "nbody", "spectral", "fannkuch-heap", "sieve-heap")
+# A single delay on a shared runner can last as long as a whole sample of these
+# workloads (each under one second under Rosetta). Every round runs them REPEAT
+# times, cycling through the round's role order each time, and keeps the
+# shortest time of each role; all runs are recorded.
+REPEATED = ("fib", "bubble", "fannkuch-heap", "sieve-heap")
+REPEAT = 3
 SHAPE = [*range(1, 11), 1, 8, 4, 10, 2, 6, 3, 5, 7, 9, *([0] * 12)]
 FLAG_HASH = 2058782908
 
@@ -174,7 +180,8 @@ def main():
     expected = dict(sieve=[1839], fib=[9227465], bubble=[1, 5000], fp=[20000000],
                     fannkuch=[38], **json.loads(reference.read_text()))
     report = dict(status="RUNNING", host=platform.uname()._asdict(), fixture=FIXTURE,
-                  source=SOURCE, reference=hashfile(reference), samples=[], cases={})
+                  source=SOURCE, reference=hashfile(reference),
+                  repeat=dict(words=list(REPEATED), count=REPEAT, statistic="min"), samples=[], cases={})
     sessions = {}
     labels = ["stock", "safe", "numeric", "x64"]
     try:
@@ -189,19 +196,26 @@ def main():
                 pair = ["safe","x64"] if (round_no+index)%2 else ["x64","safe"]
                 other = ["stock","numeric"] if (round_no+index)%4<2 else ["numeric","stock"]
                 order = pair+other if (round_no+index)%4 in (0,3) else other+pair
+                order = [label for label in order if label != "x64" or word in SHORT]
+                runs = {label: [] for label in order}
+                for _ in range(REPEAT if word in REPEATED else 1):
+                    for label in order:
+                        trial = sessions[label]
+                        before = trial.numbers("NUMERIC-COUNTS 2@ . .") if label == "numeric" else None
+                        start_ns = time.monotonic_ns()
+                        elapsed = sample(trial, word, expected)
+                        run = dict(ms=elapsed, start_ns=start_ns, end_ns=time.monotonic_ns())
+                        if before is not None:
+                            after = trial.numbers("NUMERIC-COUNTS 2@ . .")
+                            run["paths"] = [right - left for left, right in zip(before, after)]
+                            if word in ("fib", "bubble", "fannkuch-heap", "sieve-heap", "sieve", "fannkuch"):
+                                assert run["paths"][0] >= 1 and run["paths"][1] == 0, (word, label, run)
+                        runs[label].append(run)
                 for label in order:
-                    if label=="x64" and word not in SHORT:
-                        continue
-                    trial = sessions[label]
-                    before = trial.numbers("NUMERIC-COUNTS 2@ . .") if label == "numeric" else None
-                    start_ns = time.monotonic_ns()
-                    elapsed = sample(trial, word, expected)
-                    row = dict(round=round_no, case=label, word=word, ms=elapsed, start_ns=start_ns, end_ns=time.monotonic_ns())
-                    if before is not None:
-                        after = trial.numbers("NUMERIC-COUNTS 2@ . .")
-                        row["paths"] = [right - left for left, right in zip(before, after)]
-                        if word in ("fib", "bubble", "fannkuch-heap", "sieve-heap", "sieve", "fannkuch"):
-                            assert row["paths"][0] >= 1 and row["paths"][1] == 0, row
+                    best = min(runs[label], key=lambda run: run["ms"])
+                    row = dict(round=round_no, case=label, word=word, **best)
+                    if len(runs[label]) > 1:
+                        row["runs"] = runs[label]
                     report["samples"].append(row)
         flags = bytearray([1]) * 8190
         for i in range(len(flags)):
